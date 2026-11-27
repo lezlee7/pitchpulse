@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PitchPulse — Football Match & Payment Polls</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        pitch: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle scrollbar & smooth animations */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.3);
+            border-radius: 9999px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex justify-center selection:bg-pitch-500 selection:text-white transition-colors duration-200">
+
+    <!-- Mobile-First App Container -->
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 min-h-screen shadow-2xl border-x border-slate-200/80 dark:border-slate-800/80 flex flex-col relative overflow-x-hidden">
+        
+        <!-- Top Brand & Theme / Invite Bar -->
+        <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 pt-3 pb-2.5">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-pitch-400 to-pitch-600 flex items-center justify-center text-white shadow-md shadow-pitch-500/20">
+                        <!-- Football SVG Icon -->
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polygon points="12 7 16.5 10.2 14.8 15.5 9.2 15.5 7.5 10.2 12 7"></polygon>
+                            <line x1="12" y1="2" x2="12" y2="7"></line>
+                            <line x1="21.5" y1="9" x2="16.5" y2="10.2"></line>
+                            <line x1="18" y1="20" x2="14.8" y2="15.5"></line>
+                            <line x1="6" y1="20" x2="9.2" y2="15.5"></line>
+                            <line x1="2.5" y1="9" x2="7.5" y2="10.2"></line>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-base font-extrabold tracking-tight leading-none flex items-center gap-1.5">
+                            PitchPulse
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-pitch-500/15 text-pitch-600 dark:text-pitch-400">Live</span>
+                        </h1>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Squad & Turf Split Manager</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <!-- Invite / Share Group Button -->
+                    <button onclick="openInviteModal()" title="Invite Friends" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition active:scale-95">
+                        <svg class="w-3.5 h-3.5 text-pitch-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                        </svg>
+                        <span>Invite</span>
+                    </button>
+
+                    <!-- Light/Dark Theme Toggle -->
+                    <button onclick="toggleTheme()" title="Toggle Theme" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">
+                        <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+                        </svg>
+                        <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 1) Horizontal Group Switcher Pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="group-switcher-container">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </header>
+
+        <!-- 2) Active User Simulator Banner (Test as different friends) -->
+        <div class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-800 px-4 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="relative flex h-2 w-2 shrink-0">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-pitch-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-pitch-500"></span>
+                </span>
+                <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">Acting as:</span>
+            </div>
+            <div class="relative flex items-center">
+                <select id="active-user-select" onchange="switchActiveUser(this.value)" class="appearance-none bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg pl-2.5 pr-7 py-1 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-pitch-500 cursor-pointer">
+                    <!-- Populated dynamically -->
+                </select>
+                <svg class="w-3.5 h-3.5 text-slate-400 absolute right-2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Main Scrollable Content -->
+        <main class="flex-1 p-4 pb-24 space-y-4">
+            
+            <!-- Match Hero Card -->
+            <section id="match-hero-card" class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white p-4 shadow-lg border border-slate-700/60 relative overflow-hidden">
+                <!-- Subtle Pitch Line Graphic -->
+                <div class="absolute -right-6 -bottom-6 w-32 h-32 rounded-full border-2 border-pitch-500/20 pointer-events-none"></div>
+                <div class="absolute right-8 -bottom-10 w-20 h-20 rounded-full border border-pitch-400/15 pointer-events-none"></div>
+
+                <div class="flex items-start justify-between gap-2 relative z-10">
+                    <div>
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <span id="match-format-badge" class="px-2 py-0.5 rounded-md bg-pitch-500/20 border border-pitch-400/30 text-pitch-300 text-[10px] font-bold uppercase tracking-wider">5v5 Turf</span>
+                            <span id="match-status-badge" class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/30 text-amber-300 text-[10px] font-semibold">2 Spots Left</span>
+                        </div>
+                        <h2 id="match-title" class="text-lg font-bold tracking-tight text-white">Wednesday Night Floodlights</h2>
+                    </div>
+
+                    <!-- Organizer Button: New Match Poll -->
+                    <button onclick="openNewMatchModal()" title="Create New Match Poll" class="shrink-0 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/10 transition active:scale-95 flex items-center gap-1 text-xs font-medium">
+                        <svg class="w-4 h-4 text-pitch-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        <span class="hidden sm:inline">New Poll</span>
+                    </button>
+                </div>
+
+                <!-- Match Metadata -->
+                <div class="grid grid-cols-2 gap-2.5 mt-3.5 pt-3 border-t border-white/10 text-xs text-slate-300 relative z-10">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-pitch-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        <span id="match-datetime" class="truncate font-medium">Wed, 2 Dec • 8:30 PM</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-pitch-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        <span id="match-location" class="truncate font-medium">PlayArena, Sarjapur Rd</span>
+                    </div>
+                </div>
+
+                <!-- Live Capacity Bar -->
+                <div class="mt-3.5 relative z-10">
+                    <div class="flex justify-between text-[11px] font-semibold mb-1">
+                        <span class="text-slate-300">Squad Filled</span>
+                        <span id="capacity-text" class="text-pitch-400">8 / 10 Players</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-700/80 rounded-full overflow-hidden">
+                        <div id="capacity-bar" class="h-full bg-gradient-to-r from-pitch-500 to-emerald-300 rounded-full transition-all duration-300" style="width: 80%"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Segmented Tab Control: Match Poll vs Payment Split -->
+            <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/60">
+                <button id="tab-btn-poll" onclick="switchTab('poll')" class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all bg-white dark:bg-slate-900 text-pitch-600 dark:text-pitch-400 shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>Match Poll</span>
+                    <span id="tab-poll-count" class="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] bg-pitch-500/15 text-pitch-600 dark:text-pitch-400">8</span>
+                </button>
+                <button id="tab-btn-payment" onclick="switchTab('payment')" class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    <span>Payment Split</span>
+                    <span id="tab-pay-badge" class="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-500/15 text-amber-600 dark:text-amber-400">₹250</span>
+                </button>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- TAB 1: MATCH VOTING POLL SECTION           -->
+            <!-- ========================================== -->
+            <div id="section-poll" class="space-y-4 animate-slide-up">
+                
+                <!-- Quick Vote Action Box for Active User -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            Your RSVP (<span id="rsvp-user-label" class="text-pitch-600 dark:text-pitch-400 font-bold">You</span>)
+                        </span>
+                        <span id="rsvp-current-status" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Confirmed Squad</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <button id="vote-btn-in" onclick="castVote('in')" class="py-2.5 px-2 rounded-xl border font-bold text-xs flex flex-col items-center justify-center gap-1 transition active:scale-95">
+                            <span class="text-base leading-none">⚽</span>
+                            <span>I'm In</span>
+                        </button>
+                        <button id="vote-btn-maybe" onclick="castVote('maybe')" class="py-2.5 px-2 rounded-xl border font-bold text-xs flex flex-col items-center justify-center gap-1 transition active:scale-95">
+                            <span class="text-base leading-none">🤔</span>
+                            <span>Maybe</span>
+                        </button>
+                        <button id="vote-btn-out" onclick="castVote('out')" class="py-2.5 px-2 rounded-xl border font-bold text-xs flex flex-col items-center justify-center gap-1 transition active:scale-95">
+                            <span class="text-base leading-none">❌</span>
+                            <span>Out</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Confirmed Playing Squad List -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between px-1">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-pitch-500"></span>
+                            Confirmed Squad (<span id="confirmed-count">0</span>/<span id="max-cap-display">10</span>)
+                        </h3>
+                        <span class="text-[11px] text-slate-400">First come, first play</span>
+                    </div>
+                    <div id="confirmed-players-list" class="space-y-1.5">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Automatic Waitlist Section (Shown when 'In' > Cap) -->
+                <div id="waitlist-container" class="space-y-2 hidden">
+                    <div class="flex items-center justify-between px-1 pt-2 border-t border-slate-200/70 dark:border-slate-800">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                            Waitlist (<span id="waitlist-count">0</span>)
+                        </h3>
+                        <span class="text-[11px] text-slate-400">Auto-promoted if someone drops</span>
+                    </div>
+                    <div id="waitlist-players-list" class="space-y-1.5">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Maybe & Out Lists -->
+                <div class="grid grid-cols-1 gap-3 pt-2 border-t border-slate-200/70 dark:border-slate-800">
+                    <!-- Maybe -->
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1 mb-1.5">
+                            Maybe / Doubtful (<span id="maybe-count">0</span>)
+                        </h3>
+                        <div id="maybe-players-list" class="flex flex-wrap gap-1.5">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Out -->
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1 mb-1.5">
+                            Out (<span id="out-count">0</span>)
+                        </h3>
+                        <div id="out-players-list" class="flex flex-wrap gap-1.5">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- TAB 2: PAYMENT SPLIT & TRACKER SECTION     -->
+            <!-- ========================================== -->
+            <div id="section-payment" class="space-y-4 hidden animate-slide-up">
+                
+                <!-- Split Calculator Summary Card -->
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 space-y-3.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Per Player Share</span>
+                            <div class="flex items-baseline gap-1.5 mt-0.5">
+                                <span id="per-player-amount" class="text-3xl font-extrabold text-pitch-600 dark:text-pitch-400">₹250</span>
+                                <span id="split-formula-text" class="text-xs text-slate-500 dark:text-slate-400">(₹2,000 ÷ 8 In)</span>
+                            </div>
+                        </div>
+
+                        <!-- Organizer Edit Fee Button -->
+                        <button id="edit-fee-btn" onclick="toggleFeeEditor()" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-pitch-500 transition flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 text-pitch-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                            </svg>
+                            <span>Edit Turf Fee</span>
+                        </button>
+                    </div>
+
+                    <!-- Collapsible Turf Fee Editor (For Organizer) -->
+                    <div id="fee-editor-box" class="hidden p-3 rounded-xl bg-white dark:bg-slate-900 border border-pitch-500/40 space-y-2">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Total Pitch / Turf Booking Cost (₹)</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="turf-fee-input" min="0" step="50" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-pitch-500">
+                            <button onclick="saveTurfFee()" class="px-4 py-1.5 rounded-lg bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold transition">Save</button>
+                        </div>
+                    </div>
+
+                    <!-- Collection Progress Bar -->
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1.5">
+                            <span class="text-slate-600 dark:text-slate-300">Collected: <span id="collected-amount" class="text-pitch-600 dark:text-pitch-400 font-bold">₹1,250</span></span>
+                            <span class="text-slate-500 dark:text-slate-400">Target: <span id="target-amount">₹2,000</span></span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div id="payment-progress-bar" class="h-full bg-gradient-to-r from-pitch-600 to-pitch-400 rounded-full transition-all duration-300" style="width: 62.5%"></div>
+                        </div>
+                    </div>
+
+                    <!-- UPI Payment Box & Action -->
+                    <div class="pt-2 border-t border-slate-200/80 dark:border-slate-700/80 flex flex-col gap-2">
+                        <div class="flex items-center justify-between bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <div class="min-w-0">
+                                <span class="text-[10px] uppercase font-bold text-slate-400 block">Organizer UPI ID</span>
+                                <span id="organizer-upi-id" class="text-xs font-mono font-semibold text-slate-800 dark:text-slate-200 truncate block">pitchpulse.blr@okicici</span>
+                            </div>
+                            <button onclick="copyUpiId()" class="shrink-0 ml-2 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1 transition active:scale-95">
+                                <svg class="w-3.5 h-3.5 text-pitch-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+                                </svg>
+                                <span>Copy</span>
+                            </button>
+                        </div>
+
+                        <!-- Pay via UPI Simulation Button for Active User -->
+                        <button id="pay-upi-btn" onclick="triggerUpiPayment()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-pitch-600 to-emerald-500 hover:from-pitch-500 hover:to-emerald-400 text-white font-bold text-xs shadow-md shadow-pitch-500/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                            <span id="pay-upi-btn-text">Pay ₹250 via UPI App</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Player Payment Status List -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between px-1">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            Squad Payment Status (<span id="paid-ratio-text">5/8 Paid</span>)
+                        </h3>
+                        <span class="text-[11px] text-slate-400">Tap badge to toggle</span>
+                    </div>
+                    <div id="payment-players-list" class="space-y-2">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Custom Toast Notification Banner -->
+        <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
+            <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-full shadow-xl text-xs font-bold flex items-center gap-2 border border-slate-700 dark:border-slate-200">
+                <span class="w-2 h-2 rounded-full bg-pitch-500"></span>
+                <span id="toast-message">Action completed</span>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODAL 1: CREATE NEW GROUP                  -->
+        <!-- ========================================== -->
+        <div id="modal-new-group" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-5 shadow-2xl animate-slide-up">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-extrabold">Create Football Group</h3>
+                    <button onclick="closeModal('modal-new-group')" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+                </div>
+                <form onsubmit="handleCreateGroup(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Group Name</label>
+                        <input type="text" id="new-group-name" required placeholder="e.g., Friday Night Futsal" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-pitch-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Format</label>
+                            <select id="new-group-format" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-pitch-500">
+                                <option value="5v5 Turf">5v5 (10 Max)</option>
+                                <option value="6v6 Turf">6v6 (12 Max)</option>
+                                <option value="7v7 Turf">7v7 (14 Max)</option>
+                                <option value="11v11 Ground">11v11 (22 Max)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Default Turf Fee (₹)</label>
+                            <input type="number" id="new-group-fee" value="2000" min="0" step="100" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-pitch-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Default Venue</label>
+                        <input type="text" id="new-group-venue" required placeholder="e.g., AstroPark, Indiranagar" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-pitch-500">
+                    </div>
+                    <div class="pt-2 flex gap-2">
+                        <button type="button" onclick="closeModal('modal-new-group')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">Cancel</button>
+                        <button type="submit" class="flex-1 py-2.5 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold shadow-md shadow-pitch-500/20">Create Group</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODAL 2: CREATE NEW MATCH POLL             -->
+        <!-- ========================================== -->
+        <div id="modal-new-match" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-5 shadow-2xl animate-slide-up">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-extrabold">New Match Poll</h3>
+                    <button onclick="closeModal('modal-new-match')" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+                </div>
+                <form onsubmit="handleCreateMatch(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Match Title</label>
+                        <input type="text" id="new-match-title" required placeholder="e.g., Weekend Morning Kickoff" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-pitch-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Date & Time</label>
+                            <input type="text" id="new-match-datetime" required placeholder="Sat, 5 Dec • 7:00 AM" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-pitch-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Player Cap</label>
+                            <input type="number" id="new-match-cap" value="10" min="4" max="30" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-pitch-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Turf Location</label>
+                            <input type="text" id="new-match-location" required placeholder="e.g., XLR8 Indoor" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-pitch-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Total Fee (₹)</label>
+                            <input type="number" id="new-match-fee" value="2200" min="0" step="50" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-pitch-500">
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Creating a new poll resets votes and payment statuses for this group.</p>
+                    <div class="pt-2 flex gap-2">
+                        <button type="button" onclick="closeModal('modal-new-match')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">Cancel</button>
+                        <button type="submit" class="flex-1 py-2.5 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold shadow-md shadow-pitch-500/20">Publish Poll</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODAL 3: GROUP INVITE LINK & CODE          -->
+        <!-- ========================================== -->
+        <div id="modal-invite" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-5 shadow-2xl animate-slide-up text-center">
+                <div class="w-12 h-12 rounded-2xl bg-pitch-500/15 text-pitch-500 flex items-center justify-center mx-auto mb-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+                    </svg>
+                </div>
+                <h3 class="text-base font-extrabold" id="invite-group-title">Invite to Wednesday 5-a-side</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Share this link or squad code in your WhatsApp group so friends can vote & split fees.</p>
+                
+                <div class="mt-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Squad Invite Code</div>
+                    <div id="invite-code-display" class="text-xl font-mono font-extrabold tracking-widest text-pitch-600 dark:text-pitch-400">WED-5V5</div>
+                    <div id="invite-link-display" class="text-[11px] font-mono text-slate-500 truncate">https://pitchpulse.app/join/WED-5V5</div>
+                </div>
+
+                <div class="mt-4 flex gap-2">
+                    <button onclick="closeModal('modal-invite')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">Close</button>
+                    <button onclick="copyInviteLink()" class="flex-1 py-2.5 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold shadow-md shadow-pitch-500/20">Copy Invite Link</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODAL 4: SIMULATED UPI PAYMENT SHEET       -->
+        <!-- ========================================== -->
+        <div id="modal-upi-pay" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-5 shadow-2xl animate-slide-up text-center">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pitch-500/15 text-pitch-600 dark:text-pitch-400 text-[11px] font-bold mb-3">
+                    <span>⚡ Instant UPI Deep-Link</span>
+                </div>
+                <h3 class="text-lg font-extrabold" id="upi-modal-amount">Pay ₹250</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">To: <span class="font-semibold text-slate-700 dark:text-slate-200">You (Organizer)</span> • <span id="upi-modal-id" class="font-mono">pitchpulse.blr@okicici</span></p>
+
+                <!-- Simulated QR Code SVG -->
+                <div class="my-4 p-3 bg-white rounded-2xl inline-block border-2 border-slate-200 shadow-inner">
+                    <svg class="w-32 h-32 text-slate-900" viewBox="0 0 100 100" fill="currentColor">
+                        <rect x="10" y="10" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+                        <rect x="17" y="17" width="11" height="11" rx="1"/>
+                        <rect x="65" y="10" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+                        <rect x="72" y="17" width="11" height="11" rx="1"/>
+                        <rect x="10" y="65" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+                        <rect x="17" y="72" width="11" height="11" rx="1"/>
+                        <rect x="45" y="12" width="8" height="8"/>
+                        <rect x="45" y="28" width="8" height="16"/>
+                        <rect x="12" y="45" width="16" height="8"/>
+                        <rect x="36" y="52" width="20" height="8"/>
+                        <rect x="65" y="45" width="25" height="8"/>
+                        <rect x="45" y="70" width="12" height="20"/>
+                        <rect x="68" y="68" width="22" height="22" rx="4" fill="#10b981"/>
+                        <text x="79" y="83" font-size="11" font-weight="bold" fill="white" text-anchor="middle">UPI</text>
+                    </svg>
+                </div>
+
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-4">
+                    In a live app, tapping below opens GPay / PhonePe / Paytm with amount & UPI ID pre-filled.
+                </p>
+
+                <div class="flex gap-2">
+                    <button onclick="closeModal('modal-upi-pay')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">Cancel</button>
+                    <button onclick="confirmSimulatedUpiPayment()" class="flex-1 py-2.5 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold shadow-md shadow-pitch-500/20">Mark as Paid ✓</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // STATE & MOCK DATA (BENGALURU TURF SQUADS)
+        // ==========================================
+        const state = {
+            activeGroupId: 'grp-wed',
+            activeUserId: 'u1',
+            activeTab: 'poll', // 'poll' | 'payment'
+            groups: [
+                {
+                    id: 'grp-wed',
+                    name: 'Wednesday 5-a-side',
+                    code: 'WED-5V5',
+                    upiId: 'rohan.turf@okicici',
+                    members: [
+                        { id: 'u1', name: 'You (Organizer)', role: 'organizer', initials: 'YO', color: 'bg-pitch-600' },
+                        { id: 'u2', name: 'Rohan', role: 'player', initials: 'RO', color: 'bg-blue-600' },
+                        { id: 'u3', name: 'Karthik', role: 'player', initials: 'KA', color: 'bg-purple-600' },
+                        { id: 'u4', name: 'Vikram', role: 'player', initials: 'VI', color: 'bg-amber-600' },
+                        { id: 'u5', name: 'Siddharth', role: 'player', initials: 'SI', color: 'bg-rose-600' },
+                        { id: 'u6', name: 'Anirudh', role: 'player', initials: 'AN', color: 'bg-cyan-600' },
+                        { id: 'u7', name: 'Nikhil', role: 'player', initials: 'NI', color: 'bg-indigo-600' },
+                        { id: 'u8', name: 'Pranav', role: 'player', initials: 'PR', color: 'bg-teal-600' },
+                        { id: 'u9', name: 'Aditya', role: 'player', initials: 'AD', color: 'bg-orange-600' },
+                        { id: 'u10', name: 'Varun', role: 'player', initials: 'VA', color: 'bg-fuchsia-600' },
+                        { id: 'u11', name: 'Tejas', role: 'player', initials: 'TE', color: 'bg-lime-600' }
+                    ],
+                    match: {
+                        title: 'Wednesday Night Floodlights',
+                        format: '5v5 Turf',
+                        datetime: 'Wed, 2 Dec • 8:30 PM',
+                        location: 'PlayArena, Sarjapur Rd',
+                        maxCap: 10,
+                        totalFee: 2000,
+                        // Ordered list of player IDs who voted 'in' (preserves FIFO waitlist order)
+                        inList: ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8'],
+                        maybeList: ['u9', 'u10'],
+                        outList: ['u11'],
+                        // Map of playerId -> boolean (true = Paid, false = Pending)
+                        paidStatus: {
+                            'u1': true,
+                            'u2': true,
+                            'u3': true,
+                            'u4': false,
+                            'u5': true,
+                            'u6': false,
+                            'u7': true,
+                            'u8': false
+                        }
+                    }
+                },
+                {
+                    id: 'grp-sun',
+                    name: 'Sunday 7v7 Turf',
+                    code: 'SUN-7V7',
+                    upiId: 'blr.sundayfc@okhdfcbank',
+                    members: [
+                        { id: 'u1', name: 'You (Organizer)', role: 'organizer', initials: 'YO', color: 'bg-pitch-600' },
+                        { id: 'u2', name: 'Rohan', role: 'player', initials: 'RO', color: 'bg-blue-600' },
+                        { id: 'u3', name: 'Karthik', role: 'player', initials: 'KA', color: 'bg-purple-600' },
+                        { id: 'u4', name: 'Vikram', role: 'player', initials: 'VI', color: 'bg-amber-600' },
+                        { id: 'u5', name: 'Siddharth', role: 'player', initials: 'SI', color: 'bg-rose-600' },
+                        { id: 'u6', name: 'Anirudh', role: 'player', initials: 'AN', color: 'bg-cyan-600' },
+                        { id: 'u7', name: 'Nikhil', role: 'player', initials: 'NI', color: 'bg-indigo-600' },
+                        { id: 'u8', name: 'Pranav', role: 'player', initials: 'PR', color: 'bg-teal-600' },
+                        { id: 'u9', name: 'Aditya', role: 'player', initials: 'AD', color: 'bg-orange-600' },
+                        { id: 'u10', name: 'Varun', role: 'player', initials: 'VA', color: 'bg-fuchsia-600' },
+                        { id: 'u11', name: 'Tejas', role: 'player', initials: 'TE', color: 'bg-lime-600' },
+                        { id: 'u12', name: 'Dev', role: 'player', initials: 'DE', color: 'bg-sky-600' },
+                        { id: 'u13', name: 'Karan', role: 'player', initials: 'KR', color: 'bg-violet-600' },
+                        { id: 'u14', name: 'Surya', role: 'player', initials: 'SU', color: 'bg-emerald-600' },
+                        { id: 'u15', name: 'Manish', role: 'player', initials: 'MA', color: 'bg-pink-600' }
+                    ],
+                    match: {
+                        title: 'Sunday Morning 7v7 Derby',
+                        format: '7v7 Turf',
+                        datetime: 'Sun, 6 Dec • 7:30 AM',
+                        location: 'AstroPark, Indiranagar',
+                        maxCap: 14,
+                        totalFee: 3500,
+                        // 15 players voted 'in' -> 14 Confirmed + 1 on Waitlist!
+                        inList: ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8', 'u9', 'u10', 'u11', 'u12', 'u13', 'u14', 'u15'],
+                        maybeList: [],
+                        outList: [],
+                        paidStatus: {
+                            'u1': true, 'u2': true, 'u3': true, 'u4': true, 'u5': true,
+                            'u6': false, 'u7': true, 'u8': false, 'u9': true, 'u10': false,
+                            'u11': true, 'u12': false, 'u13': true, 'u14': false, 'u15': false
+                        }
+                    }
+                },
+                {
+                    id: 'grp-corp',
+                    name: 'Corporate League',
+                    code: 'CORP-FC',
+                    upiId: 'techpark.fc@oksbi',
+                    members: [
+                        { id: 'u1', name: 'You (Organizer)', role: 'organizer', initials: 'YO', color: 'bg-pitch-600' },
+                        { id: 'u2', name: 'Rohan', role: 'player', initials: 'RO', color: 'bg-blue-600' },
+                        { id: 'u4', name: 'Vikram', role: 'player', initials: 'VI', color: 'bg-amber-600' },
+                        { id: 'u6', name: 'Anirudh', role: 'player', initials: 'AN', color: 'bg-cyan-600' },
+                        { id: 'u8', name: 'Pranav', role: 'player', initials: 'PR', color: 'bg-teal-600' },
+                        { id: 'u10', name: 'Varun', role: 'player', initials: 'VA', color: 'bg-fuchsia-600' }
+                    ],
+                    match: {
+                        title: 'TechPark Friday Warmup',
+                        format: '5v5 Turf',
+                        datetime: 'Fri, 4 Dec • 6:30 PM',
+                        location: 'Fusion Turf, Bellandur',
+                        maxCap: 10,
+                        totalFee: 1800,
+                        inList: ['u1', 'u2', 'u4', 'u6'],
+                        maybeList: ['u8'],
+                        outList: ['u10'],
+                        paidStatus: {
+                            'u1': true, 'u2': false, 'u4': true, 'u6': false
+                        }
+                    }
+                }
+            ]
+        };
+
+        // ==========================================
+        // HELPER FUNCTIONS
+        // ==========================================
+        function getActiveGroup() {
+            return state.groups.find(g => g.id === state.activeGroupId) || state.groups[0];
+        }
+
+        function getMember(group, userId) {
+            return group.members.find(m => m.id === userId);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-banner');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+
+        function copyTextFallback(text, successMessage) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast(successMessage);
+            } catch (err) {
+                showToast('Copied: ' + text);
+            }
+        }
+
+        // ==========================================
+        // CORE RENDER ENGINE
+        // ==========================================
+        function renderApp() {
+            const group = getActiveGroup();
+            const match = group.match;
+
+            // Ensure activeUserId exists in current group
+            if (!group.members.some(m => m.id === state.activeUserId)) {
+                state.activeUserId = group.members[0].id;
+            }
+            const activeUser = getMember(group, state.activeUserId);
+
+            // 1. Render Group Switcher Pills
+            const groupContainer = document.getElementById('group-switcher-container');
+            groupContainer.innerHTML = groupContainer.innerHTML = state.groups.map(g => {
+                const isSelected = g.id === state.activeGroupId;
+                return `
+                    <button onclick="switchGroup('${g.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                        isSelected 
+                        ? 'bg-pitch-600 text-white shadow-sm shadow-pitch-500/25' 
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                    }">
+                        <span>${g.name}</span>
+                        <span class="text-[10px] px-1.5 py-0.2 rounded-md ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}">${g.match.inList.length}/${g.match.maxCap}</span>
+                    </button>
+                `;
+            }).join('') + `
+                <button onclick="openModal('modal-new-group')" class="shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-dashed border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-pitch-500 hover:text-pitch-500 transition flex items-center gap-1">
+                    <span>+ New Group</span>
+                </button>
+            `;
+
+            // 2. Render Active User Selector
+            const userSelect = document.getElementById('active-user-select');
+            userSelect.innerHTML = group.members.map(m => `
+                <option value="${m.id}" ${m.id === state.activeUserId ? 'selected' : ''}>${m.name}</option>
+            `).join('');
+
+            // 3. Render Match Hero Card
+            const confirmedIds = match.inList.slice(0, match.maxCap);
+            const waitlistIds = match.inList.slice(match.maxCap);
+            const spotsLeft = Math.max(0, match.maxCap - confirmedIds.length);
+            const fillPct = Math.min(100, Math.round((confirmedIds.length / match.maxCap) * 100));
+
+            document.getElementById('match-format-badge').textContent = match.format;
+            document.getElementById('match-title').textContent = match.title;
+            document.getElementById('match-datetime').textContent = match.datetime;
+            document.getElementById('match-location').textContent = match.location;
+            document.getElementById('capacity-text').textContent = `${confirmedIds.length} / ${match.maxCap} Players`;
+            document.getElementById('capacity-bar').style.width = `${fillPct}%`;
+
+            const statusBadge = document.getElementById('match-status-badge');
+            if (waitlistIds.length > 0) {
+                statusBadge.textContent = `Full • +${waitlistIds.length} Waitlist`;
+                statusBadge.className = 'px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/30 text-rose-300 text-[10px] font-bold';
+            } else if (spotsLeft === 0) {
+                statusBadge.textContent = 'Squad Full';
+                statusBadge.className = 'px-2 py-0.5 rounded-md bg-pitch-500/20 border border-pitch-400/30 text-pitch-300 text-[10px] font-bold';
+            } else {
+                statusBadge.textContent = `${spotsLeft} Spot${spotsLeft === 1 ? '' : 's'} Left`;
+                statusBadge.className = 'px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/30 text-amber-300 text-[10px] font-semibold';
+            }
+
+            // Tab Counters & Share Calculation
+            const activePlayerCount = confirmedIds.length;
+            const perPlayerShare = activePlayerCount > 0 ? Math.ceil(match.totalFee / activePlayerCount) : match.totalFee;
+            document.getElementById('tab-poll-count').textContent = match.inList.length;
+            document.getElementById('tab-pay-badge').textContent = `₹${perPlayerShare}`;
+
+            // 4. Render RSVP Controls for Active User
+            document.getElementById('rsvp-user-label').textContent = activeUser.name;
+            const userInIndex = match.inList.indexOf(activeUser.id);
+            const isUserMaybe = match.maybeList.includes(activeUser.id);
+            const isUserOut = match.outList.includes(activeUser.id);
+
+            const rsvpStatusLabel = document.getElementById('rsvp-current-status');
+            if (userInIndex !== -1) {
+                if (userInIndex < match.maxCap) {
+                    rsvpStatusLabel.textContent = `Confirmed (#${userInIndex + 1})`;
+                    rsvpStatusLabel.className = 'text-[11px] font-bold text-pitch-600 dark:text-pitch-400';
+                } else {
+                    rsvpStatusLabel.textContent = `Waitlist (#${userInIndex - match.maxCap + 1})`;
+                    rsvpStatusLabel.className = 'text-[11px] font-bold text-amber-600 dark:text-amber-400';
+                }
+            } else if (isUserMaybe) {
+                rsvpStatusLabel.textContent = 'Voted Maybe';
+                rsvpStatusLabel.className = 'text-[11px] font-semibold text-amber-600 dark:text-amber-400';
+            } else if (isUserOut) {
+                rsvpStatusLabel.textContent = 'Voted Out';
+                rsvpStatusLabel.className = 'text-[11px] font-semibold text-rose-500';
+            } else {
+                rsvpStatusLabel.textContent = 'Not voted yet';
+                rsvpStatusLabel.className = 'text-[11px] text-slate-400';
+            }
+
+            // Style Vote Buttons
+            const btnIn = document.getElementById('vote-btn-in');
+            const btnMaybe = document.getElementById('vote-btn-maybe');
+            const btnOut = document.getElementById('vote-btn-out');
+
+            btnIn.className = `py-2.5 px-2 rounded-xl border font-bold text-xs flex flex-col items-center justify-center gap-1 transition active:scale-95 ${
+                userInIndex !== -1
+                ? 'bg-pitch-600 border-pitch-500 text-white shadow-md shadow-pitch-500/20'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-pitch-500'
+            }`;
+            btnMaybe.className = `py-2.5 px-2 rounded-xl border font-bold text-xs flex flex-col items-center justify-center gap-1 transition active:scale-95 ${
+                isUserMaybe
+                ? 'bg-amber-500 border-amber-400 text-white shadow-md shadow-amber-500/20'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-amber-400'
+            }`;
+            btnOut.className = `py-2.5 px-2 rounded-xl border font-bold text-xs flex flex-col items-center justify-center gap-1 transition active:scale-95 ${
+                isUserOut
+                ? 'bg-rose-600 border-rose-500 text-white shadow-md shadow-rose-500/20'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-rose-400'
+            }`;
+
+            // 5. Render Confirmed Squad & Waitlist
+            document.getElementById('confirmed-count').textContent = confirmedIds.length;
+            document.getElementById('max-cap-display').textContent = match.maxCap;
+
+            const confirmedListEl = document.getElementById('confirmed-players-list');
+            if (confirmedIds.length === 0) {
+                confirmedListEl.innerHTML = `<div class="p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-400">No players confirmed yet. Be the first to vote In!</div>`;
+            } else {
+                confirmedListEl.innerHTML = confirmedIds.map((pid, idx) => {
+                    const m = getMember(group, pid);
+                    const isPaid = !!match.paidStatus[pid];
+                    const isMe = pid === state.activeUserId;
+                    return `
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-slate-800/70 border ${isMe ? 'border-pitch-500/60 ring-1 ring-pitch-500/20' : 'border-slate-200/70 dark:border-slate-800'}">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-5 text-[11px] font-mono font-bold text-slate-400 text-center">${idx + 1}</span>
+                                <div class="w-7 h-7 rounded-full ${m.color} text-white text-[11px] font-bold flex items-center justify-center shrink-0">${m.initials}</div>
+                                <div class="truncate">
+                                    <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate flex items-center gap-1.5">
+                                        <span>${m.name}</span>
+                                        ${m.role === 'organizer' ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 uppercase">Host</span>' : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${isPaid ? 'bg-pitch-500/15 text-pitch-600 dark:text-pitch-400' : 'bg-slate-100 dark:bg-slate-700/70 text-slate-500 dark:text-slate-400'}">
+                                ${isPaid ? 'Paid ✓' : 'Unpaid'}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Waitlist
+            const waitlistContainer = document.getElementById('waitlist-container');
+            const waitlistListEl = document.getElementById('waitlist-players-list');
+            if (waitlistIds.length > 0) {
+                waitlistContainer.classList.remove('hidden');
+                document.getElementById('waitlist-count').textContent = waitlistIds.length;
+                waitlistListEl.innerHTML = waitlistIds.map((pid, idx) => {
+                    const m = getMember(group, pid);
+                    const isMe = pid === state.activeUserId;
+                    return `
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-500/5 dark:bg-amber-500/10 border ${isMe ? 'border-amber-500' : 'border-amber-500/20'}">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 text-[10px] font-mono font-bold">WL #${idx + 1}</span>
+                                <div class="w-7 h-7 rounded-full ${m.color} text-white text-[11px] font-bold flex items-center justify-center shrink-0">${m.initials}</div>
+                                <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${m.name}</span>
+                            </div>
+                            <span class="text-[10px] font-semibold text-amber-600 dark:text-amber-400">Standby</span>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                waitlistContainer.classList.add('hidden');
+            }
+
+            // Maybe & Out Badges
+            document.getElementById('maybe-count').textContent = match.maybeList.length;
+            document.getElementById('maybe-players-list').innerHTML = match.maybeList.length === 0
+                ? `<span class="text-[11px] text-slate-400 px-1">None</span>`
+                : match.maybeList.map(pid => {
+                    const m = getMember(group, pid);
+                    return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs font-medium text-amber-700 dark:text-amber-300">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>${m.name}
+                    </span>`;
+                }).join('');
+
+            document.getElementById('out-count').textContent = match.outList.length;
+            document.getElementById('out-players-list').innerHTML = match.outList.length === 0
+                ? `<span class="text-[11px] text-slate-400 px-1">None</span>`
+                : match.outList.map(pid => {
+                    const m = getMember(group, pid);
+                    return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-500 dark:text-slate-400 line-through">
+                        ${m.name}
+                    </span>`;
+                }).join('');
+
+            // 6. Render Payment Split Tab
+            document.getElementById('per-player-amount').textContent = `₹${perPlayerShare}`;
+            document.getElementById('split-formula-text').textContent = activePlayerCount > 0 
+                ? `(₹${match.totalFee.toLocaleString('en-IN')} ÷ ${activePlayerCount} Confirmed)`
+                : `(No confirmed players yet)`;
+            document.getElementById('organizer-upi-id').textContent = group.upiId;
+            document.getElementById('turf-fee-input').value = match.totalFee;
+
+            // Calculate Collected vs Target (Only Confirmed players owe fees; Waitlist doesn't pay unless promoted)
+            const paidCount = confirmedIds.filter(pid => !!match.paidStatus[pid]).length;
+            const collectedAmount = paidCount * perPlayerShare;
+            const targetAmount = confirmedIds.length * perPlayerShare;
+            const payPct = targetAmount > 0 ? Math.min(100, Math.round((collectedAmount / targetAmount) * 100)) : 0;
+
+            document.getElementById('collected-amount').textContent = `₹${collectedAmount.toLocaleString('en-IN')}`;
+            document.getElementById('target-amount').textContent = `₹${match.totalFee.toLocaleString('en-IN')}`;
+            document.getElementById('payment-progress-bar').style.width = `${payPct}%`;
+            document.getElementById('paid-ratio-text').textContent = `${paidCount}/${confirmedIds.length} Paid`;
+
+            // Update Pay via UPI button state for active user
+            const payBtn = document.getElementById('pay-upi-btn');
+            const payBtnText = document.getElementById('pay-upi-btn-text');
+            const isUserConfirmed = confirmedIds.includes(activeUser.id);
+            const isUserAlreadyPaid = !!match.paidStatus[activeUser.id];
+
+            if (!isUserConfirmed) {
+                payBtn.disabled = true;
+                payBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-400 font-bold text-xs flex items-center justify-center gap-2 cursor-not-allowed';
+                payBtnText.textContent = userInIndex >= match.maxCap ? 'On Waitlist — Pay Once Promoted' : 'Vote "I\'m In" to Split Fee';
+            } else if (isUserAlreadyPaid) {
+                payBtn.disabled = false;
+                payBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-pitch-500/15 border border-pitch-500/30 text-pitch-600 dark:text-pitch-400 font-bold text-xs flex items-center justify-center gap-2 transition';
+                payBtnText.textContent = `You Paid ₹${perPlayerShare} ✓ (Tap to view receipt)`;
+            } else {
+                payBtn.disabled = false;
+                payBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-pitch-600 to-emerald-500 hover:from-pitch-500 hover:to-emerald-400 text-white font-bold text-xs shadow-md shadow-pitch-500/20 flex items-center justify-center gap-2 transition active:scale-[0.98]';
+                payBtnText.textContent = `Pay ₹${perPlayerShare} via UPI App`;
+            }
+
+            // Render Payment Player Cards
+            const payListEl = document.getElementById('payment-players-list');
+            if (confirmedIds.length === 0) {
+                payListEl.innerHTML = `<div class="p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-400">Confirmed players will appear here for fee splitting.</div>`;
+            } else {
+                payListEl.innerHTML = confirmedIds.map(pid => {
+                    const m = getMember(group, pid);
+                    const isPaid = !!match.paidStatus[pid];
+                    const isMe = pid === state.activeUserId;
+                    const canToggle = activeUser.role === 'organizer' || isMe;
+
+                    return `
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-white dark:bg-slate-800/70 border ${isMe ? 'border-pitch-500/50' : 'border-slate-200/70 dark:border-slate-800'}">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 rounded-full ${m.color} text-white text-xs font-bold flex items-center justify-center shrink-0">${m.initials}</div>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${m.name}</div>
+                                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Share: ₹${perPlayerShare}</div>
+                                </div>
+                            </div>
+
+                            <button 
+                                onclick="togglePlayerPayment('${pid}')" 
+                                ${!canToggle ? 'disabled' : ''}
+                                title="${canToggle ? 'Click to toggle Paid / Pending' : 'Only organizer or player can update'}"
+                                class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95 ${
+                                    isPaid 
+                                    ? 'bg-pitch-500/15 text-pitch-600 dark:text-pitch-400 border border-pitch-500/30' 
+                                    : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+                                } ${!canToggle ? 'opacity-75 cursor-default' : 'cursor-pointer hover:brightness-110'}"
+                            >
+                                <span>${isPaid ? 'Paid' : 'Pending'}</span>
+                                <span>${isPaid ? '✓' : '⏳'}</span>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // ==========================================
+        // INTERACTION HANDLERS
+        // ==========================================
+        function switchGroup(groupId) {
+            state.activeGroupId = groupId;
+            renderApp();
+        }
+
+        function switchActiveUser(userId) {
+            state.activeUserId = userId;
+            const group = getActiveGroup();
+            const member = getMember(group, userId);
+            showToast(`Switched view to ${member.name}`);
+            renderApp();
+        }
+
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            const pollSection = document.getElementById('section-poll');
+            const paySection = document.getElementById('section-payment');
+            const btnPoll = document.getElementById('tab-btn-poll');
+            const btnPay = document.getElementById('tab-btn-payment');
+
+            if (tabName === 'poll') {
+                pollSection.classList.remove('hidden');
+                paySection.classList.add('hidden');
+                btnPoll.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all bg-white dark:bg-slate-900 text-pitch-600 dark:text-pitch-400 shadow-sm';
+                btnPay.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200';
+            } else {
+                pollSection.classList.add('hidden');
+                paySection.classList.remove('hidden');
+                btnPay.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all bg-white dark:bg-slate-900 text-pitch-600 dark:text-pitch-400 shadow-sm';
+                btnPoll.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200';
+            }
+        }
+
+        function castVote(choice) {
+            const group = getActiveGroup();
+            const match = group.match;
+            const uid = state.activeUserId;
+            const member = getMember(group, uid);
+
+            // Check if user was previously in Confirmed Squad and is dropping out (to trigger waitlist promotion notice)
+            const prevIndex = match.inList.indexOf(uid);
+            const wasConfirmed = prevIndex !== -1 && prevIndex < match.maxCap;
+            const hadWaitlist = match.inList.length > match.maxCap;
+
+            // Remove user from all lists first
+            match.inList = match.inList.filter(id => id !== uid);
+            match.maybeList = match.maybeList.filter(id => id !== uid);
+            match.outList = match.outList.filter(id => id !== uid);
+
+            if (choice === 'in') {
+                match.inList.push(uid);
+                const newPos = match.inList.indexOf(uid);
+                if (newPos < match.maxCap) {
+                    showToast(`${member.name} is IN! (Spot #${newPos + 1})`);
+                } else {
+                    showToast(`Match full! ${member.name} added to Waitlist #${newPos - match.maxCap + 1}`);
+                }
+            } else if (choice === 'maybe') {
+                match.maybeList.push(uid);
+                if (wasConfirmed && hadWaitlist) {
+                    const promotedPlayer = getMember(group, match.inList[match.maxCap - 1]);
+                    showToast(`${member.name} moved to Maybe • ${promotedPlayer.name} promoted from Waitlist!`);
+                } else {
+                    showToast(`${member.name} voted Maybe`);
+                }
+            } else if (choice === 'out') {
+                match.outList.push(uid);
+                if (wasConfirmed && hadWaitlist) {
+                    const promotedPlayer = getMember(group, match.inList[match.maxCap - 1]);
+                    showToast(`${member.name} is Out • ${promotedPlayer.name} promoted from Waitlist!`);
+                } else {
+                    showToast(`${member.name} voted Out`);
+                }
+            }
+
+            renderApp();
+        }
+
+        function togglePlayerPayment(playerId) {
+            const group = getActiveGroup();
+            const match = group.match;
+            const activeUser = getMember(group, state.activeUserId);
+            const targetPlayer = getMember(group, playerId);
+
+            // Only organizer or the player themselves can toggle payment
+            if (activeUser.role !== 'organizer' && activeUser.id !== playerId) {
+                showToast('Only the organizer or player can update this status');
+                return;
+            }
+
+            match.paidStatus[playerId] = !match.paidStatus[playerId];
+            showToast(`${targetPlayer.name} marked as ${match.paidStatus[playerId] ? 'Paid ✓' : 'Pending'}`);
+            renderApp();
+        }
+
+        function toggleFeeEditor() {
+            const editor = document.getElementById('fee-editor-box');
+            editor.classList.toggle('hidden');
+        }
+
+        function saveTurfFee() {
+            const group = getActiveGroup();
+            const val = parseInt(document.getElementById('turf-fee-input').value, 10);
+            if (!isNaN(val) && val >= 0) {
+                group.match.totalFee = val;
+                document.getElementById('fee-editor-box').classList.add('hidden');
+                showToast(`Turf fee updated to ₹${val.toLocaleString('en-IN')}`);
+                renderApp();
+            }
+        }
+
+        function copyUpiId() {
+            const group = getActiveGroup();
+            copyTextFallback(group.upiId, `Copied UPI ID: ${group.upiId}`);
+        }
+
+        function triggerUpiPayment() {
+            const group = getActiveGroup();
+            const match = group.match;
+            const confirmedIds = match.inList.slice(0, match.maxCap);
+            const perPlayerShare = confirmedIds.length > 0 ? Math.ceil(match.totalFee / confirmedIds.length) : match.totalFee;
+
+            document.getElementById('upi-modal-amount').textContent = `Pay ₹${perPlayerShare}`;
+            document.getElementById('upi-modal-id').textContent = group.upiId;
+            openModal('modal-upi-pay');
+        }
+
+        function confirmSimulatedUpiPayment() {
+            const group = getActiveGroup();
+            group.match.paidStatus[state.activeUserId] = true;
+            closeModal('modal-upi-pay');
+            showToast('UPI Payment recorded! Status set to Paid ✓');
+            renderApp();
+        }
+
+        // ==========================================
+        // MODALS & GROUP/MATCH CREATION
+        // ==========================================
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openInviteModal() {
+            const group = getActiveGroup();
+            document.getElementById('invite-group-title').textContent = `Invite to ${group.name}`;
+            document.getElementById('invite-code-display').textContent = group.code;
+            document.getElementById('invite-link-display').textContent = `https://pitchpulse.app/join/${group.code}`;
+            openModal('modal-invite');
+        }
+
+        function copyInviteLink() {
+            const group = getActiveGroup();
+            const link = `Join our football squad "${group.name}" on PitchPulse! Code: ${group.code} | https://pitchpulse.app/join/${group.code}`;
+            copyTextFallback(link, 'Invite link copied to clipboard!');
+            closeModal('modal-invite');
+        }
+
+        function openNewMatchModal() {
+            const group = getActiveGroup();
+            document.getElementById('new-match-location').value = group.match.location;
+            document.getElementById('new-match-cap').value = group.match.maxCap;
+            document.getElementById('new-match-fee').value = group.match.totalFee;
+            openModal('modal-new-match');
+        }
+
+        function handleCreateGroup(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-group-name').value.trim();
+            const format = document.getElementById('new-group-format').value;
+            const fee = parseInt(document.getElementById('new-group-fee').value, 10) || 2000;
+            const venue = document.getElementById('new-group-venue').value.trim();
+
+            const capMap = { '5v5 Turf': 10, '6v6 Turf': 12, '7v7 Turf': 14, '11v11 Ground': 22 };
+            const maxCap = capMap[format] || 10;
+            const code = name.substring(0, 3).toUpperCase().replace(/[^A-Z]/g, 'FC') + '-' + Math.floor(100 + Math.random() * 900);
+            const newId = 'grp-' + Date.now();
+
+            const newGroup = {
+                id: newId,
+                name: name,
+                code: code,
+                upiId: 'pitchpulse.host@okicici',
+                members: [
+                    { id: 'u1', name: 'You (Organizer)', role: 'organizer', initials: 'YO', color: 'bg-pitch-600' },
+                    { id: 'u2', name: 'Rohan', role: 'player', initials: 'RO', color: 'bg-blue-600' },
+                    { id: 'u3', name: 'Karthik', role: 'player', initials: 'KA', color: 'bg-purple-600' },
+                    { id: 'u4', name: 'Vikram', role: 'player', initials: 'VI', color: 'bg-amber-600' },
+                    { id: 'u5', name: 'Siddharth', role: 'player', initials: 'SI', color: 'bg-rose-600' }
+                ],
+                match: {
+                    title: `${name} Kickoff`,
+                    format: format,
+                    datetime: 'Tomorrow • 8:00 PM',
+                    location: venue,
+                    maxCap: maxCap,
+                    totalFee: fee,
+                    inList: ['u1'],
+                    maybeList: [],
+                    outList: [],
+                    paidStatus: { 'u1': true }
+                }
+            };
+
+            state.groups.push(newGroup);
+            state.activeGroupId = newId;
+            closeModal('modal-new-group');
+            e.target.reset();
+            showToast(`Created group "${name}"!`);
+            renderApp();
+        }
+
+        function handleCreateMatch(e) {
+            e.preventDefault();
+            const group = getActiveGroup();
+            const title = document.getElementById('new-match-title').value.trim();
+            const datetime = document.getElementById('new-match-datetime').value.trim();
+            const maxCap = parseInt(document.getElementById('new-match-cap').value, 10) || 10;
+            const location = document.getElementById('new-match-location').value.trim();
+            const totalFee = parseInt(document.getElementById('new-match-fee').value, 10) || 2000;
+
+            group.match = {
+                title,
+                format: `${Math.floor(maxCap / 2)}v${Math.floor(maxCap / 2)} Turf`,
+                datetime,
+                location,
+                maxCap,
+                totalFee,
+                inList: [state.activeUserId],
+                maybeList: [],
+                outList: [],
+                paidStatus: { [state.activeUserId]: false }
+            };
+
+            closeModal('modal-new-match');
+            showToast('New match poll published!');
+            renderApp();
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderApp();
+        });
+    </script>
+</body>
+</html>
